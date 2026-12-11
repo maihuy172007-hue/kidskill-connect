@@ -68,17 +68,21 @@ export async function submitConsultation(payload) {
   };
 
   if (isFirebaseConfigured && db) {
-    const docRef = await addDoc(collection(db, 'consultations'), {
-      ...cleanPayload,
-      serverTimestamp: serverTimestamp(),
-      status: 'new',
-    });
+    try {
+      const docRef = await addDoc(collection(db, 'consultations'), {
+        ...cleanPayload,
+        serverTimestamp: serverTimestamp(),
+        status: 'new',
+      });
 
-    return {
-      id: docRef.id,
-      storage: 'firebase',
-      record: cleanPayload,
-    };
+      return {
+        id: docRef.id,
+        storage: 'firebase',
+        record: cleanPayload,
+      };
+    } catch (error) {
+      console.warn('Firestore chưa sẵn sàng, tạm lưu trên trình duyệt:', error);
+    }
   }
 
   // Fallback lưu cục bộ trên trình duyệt khi kiểm thử Local chưa gắn Firebase
