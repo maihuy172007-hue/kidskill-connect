@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Danh sách trung tâm & khóa học: Ai cũng có thể xem, chỉ admin (qua CLI/Console) mới ghi
+    match /centers/{centerId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Đơn đăng ký tư vấn: Phụ huynh có thể gửi đơn mới với dữ liệu hợp lệ, không được đọc/xóa đơn của người khác
+    match /consultations/{consultationId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'parentName',
+          'phone',
+          'childAge',
+          'centerId',
+          'centerName',
+          'courseName',
+          'createdAt'
+        ])
+        && request.resource.data.parentName is string
+        && request.resource.data.parentName.size() >= 2
+        && request.resource.data.parentName.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 9
+        && request.resource.data.phone.size() <= 20;
+      allow read, update, delete: if false;
+    }
+  }
+}
